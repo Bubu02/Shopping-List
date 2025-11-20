@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, Response
-from weasyprint import HTML
+from xhtml2pdf import pisa
+from io import BytesIO
 
 app = Flask(__name__)
 
@@ -61,8 +62,15 @@ def download_pdf():
     # Render the PDF template with the full shopping list
     rendered_html = render_template('pdf_template.html', user_list=user_shopping_list)
     
-    # Generate PDF from HTML
-    pdf = HTML(string=rendered_html).write_pdf()
+    # Generate PDF from HTML using xhtml2pdf
+    pdf_buffer = BytesIO()
+    pisa_status = pisa.CreatePDF(rendered_html, dest=pdf_buffer)
+    
+    if pisa_status.err:
+        return "Error generating PDF", 500
+
+    pdf = pdf_buffer.getvalue()
+    pdf_buffer.close()
     
     # Return the PDF as a response
     return Response(pdf,

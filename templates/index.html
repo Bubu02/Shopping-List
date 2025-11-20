@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Shopping List - {{ section_name }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
+
 <body>
     <div class="container">
         <div class="header-bar">
@@ -15,72 +17,114 @@
 
         <nav class="section-nav">
             {% for section in all_sections %}
-                <a href="{{ url_for('show_section', section_name=section) }}" class="{{ 'active' if section == section_name else '' }}">{{ section }}</a>
+            <a href="{{ url_for('show_section', section_name=section) }}"
+                class="{{ 'active' if section == section_name else '' }}">{{ section }}</a>
             {% endfor %}
         </nav>
 
         <div class="section">
             <h2>{{ section_name }}</h2>
             <div class="section-columns">
-                <div class="column available-items-column">
-                    <h3>Available Items</h3>
-                    <ul class="available-items-list">
-                        {% for item_name in available_items_in_section %}
-                            {% if item_name not in user_list_item_names_in_section %}
-                                <li>
-                                    <span>{{ item_name }}</span>
-                                    <form action="{{ url_for('add_predefined_item') }}" method="post" class="add-predefined-form">
-                                        <input type="hidden" name="section" value="{{ section_name }}">
-                                        <input type="hidden" name="item" value="{{ item_name }}">
-                                        <button type="submit" class="add-btn">+</button>
-                                    </form>
-                                </li>
-                            {% endif %}
-                        {% endfor %}
-                    </ul>
-                </div>
                 <div class="column your-list-column">
                     <h3>Your List</h3>
                     <ul class="user-list">
                         {% for item in user_list_in_section %}
-                            <li>
-                                <span class="item-name">{{ item.name }}</span>
-                                <a href="{{ url_for('delete_item', section=section_name, item_name=item.name) }}" class="delete-btn">X</a>
-                                <div class="item-controls">
-                                    {% if item.unit in continuous_units %}
-                                        <form action="{{ url_for('update_quantity_manual', section=section_name, item_name=item.name) }}" method="post" class="quantity-manual-form">
-                                            <input type="number" name="quantity" value="{{ item.quantity }}" class="quantity-input" min="1">
-                                            <button type="submit" class="update-btn">Set</button>
-                                        </form>
-                                    {% else %}
-                                        <div class="quantity-controls">
-                                            <a href="{{ url_for('update_quantity', action='decrease', section=section_name, item_name=item.name) }}" class="quantity-btn">-</a>
-                                            <span class="quantity">{{ item.quantity }}</span>
-                                            <a href="{{ url_for('update_quantity', action='increase', section=section_name, item_name=item.name) }}" class="quantity-btn">+</a>
-                                        </div>
-                                    {% endif %}
-
-                                    <form action="{{ url_for('change_unit', section=section_name, item_name=item.name) }}" method="post" class="unit-form">
-                                        <select name="unit" onchange="this.form.submit()">
-                                            {% for unit in all_available_units %}
-                                                <option value="{{ unit }}" {% if unit == item.unit %}selected{% endif %}>{{ unit }}</option>
-                                            {% endfor %}
-                                        </select>
-                                    </form>
+                        <li>
+                            <span class="item-name">{{ item.name }}</span>
+                            <div class="item-controls">
+                                {% if item.unit in continuous_units %}
+                                <form
+                                    action="{{ url_for('update_quantity_manual', section=section_name, item_name=item.name) }}"
+                                    method="post" class="quantity-manual-form">
+                                    <input type="number" name="quantity" value="{{ item.quantity }}"
+                                        class="quantity-input" min="1">
+                                    <button type="submit" class="update-btn">Set</button>
+                                </form>
+                                {% else %}
+                                <div class="quantity-controls">
+                                    <a href="{{ url_for('update_quantity', action='decrease', section=section_name, item_name=item.name) }}"
+                                        class="quantity-btn">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                            stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                                        </svg>
+                                    </a>
+                                    <span class="quantity">{{ item.quantity }}</span>
+                                    <a href="{{ url_for('update_quantity', action='increase', section=section_name, item_name=item.name) }}"
+                                        class="quantity-btn">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                            stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                                        </svg>
+                                    </a>
                                 </div>
-                            </li>
+                                {% endif %}
+
+                                <form action="{{ url_for('change_unit', section=section_name, item_name=item.name) }}"
+                                    method="post" class="unit-form">
+                                    <select name="unit" onchange="this.form.submit()">
+                                        {% for unit in all_available_units %}
+                                        <option value="{{ unit }}" {% if unit==item.unit %}selected{% endif %}>{{ unit
+                                            }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </form>
+
+                                <a href="{{ url_for('delete_item', section=section_name, item_name=item.name) }}"
+                                    class="delete-btn" title="Remove Item">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path
+                                            d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+                                        </path>
+                                    </svg>
+                                </a>
+                            </div>
+                        </li>
                         {% else %}
-                            <li class="empty-list-message">This section is empty.</li>
+                        <li class="empty-list-message">Your list is empty. Add items from the right!</li>
                         {% endfor %}
                     </ul>
                     <form action="{{ url_for('add_custom_item') }}" method="post" class="add-custom-form">
                         <input type="hidden" name="section" value="{{ section_name }}">
-                        <input type="text" name="custom_item" placeholder="Add a custom item" required>
+                        <input type="text" name="custom_item" placeholder="Add a custom item...">
                         <button type="submit">Add</button>
                     </form>
+                </div>
+
+                <div class="column available-items-column">
+                    <h3>Available Items</h3>
+                    <ul class="available-items-list">
+                        {% for item_name in available_items_in_section %}
+                        {% if item_name not in user_list_item_names_in_section %}
+                        <li>
+                            <span>{{ item_name }}</span>
+                            <form action="{{ url_for('add_predefined_item') }}" method="post"
+                                class="add-predefined-form">
+                                <input type="hidden" name="section" value="{{ section_name }}">
+                                <input type="hidden" name="item" value="{{ item_name }}">
+                                <button type="submit" class="add-btn">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    </svg>
+                                </button>
+                            </form>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+                    </ul>
                 </div>
             </div>
         </div>
     </div>
 </body>
+
 </html>

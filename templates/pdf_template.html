@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Your Shopping List</title>
@@ -8,12 +9,14 @@
             font-family: sans-serif;
             color: #333;
         }
+
         h1 {
             text-align: center;
             color: #28a745;
             border-bottom: 2px solid #28a745;
             padding-bottom: 10px;
         }
+
         h2 {
             /* Base styles are still here, but color is applied inline */
             border-bottom-width: 2px;
@@ -21,24 +24,30 @@
             padding-bottom: 5px;
             margin-top: 30px;
         }
+
         table {
             width: 100%;
             border-collapse: collapse;
             margin-top: 15px;
         }
-        th, td {
+
+        th,
+        td {
             border: 1px solid #ddd;
             padding: 8px;
             text-align: left;
         }
+
         th {
             background-color: #f7f8fc;
         }
+
         tr:nth-child(even) {
             background-color: #fdfdfd;
         }
     </style>
 </head>
+
 <body>
     <h1>Shopping List</h1>
 
@@ -46,25 +55,31 @@
     {% set colors = ['#28a745', '#007bff', '#fd7e14', '#6f42c1'] %}
 
     {% for section, items in user_list.items() %}
-        {% if items %}
-            {# Select color based on loop index #}
-            {% set color = colors[loop.index0 % colors|length] %}
-            <h2 style="color: {{ color }}; border-bottom-color: {{ color }};">{{ section }}</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Item</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in items %}
-                        <tr>
-                            <td>{{ item.name }} - {{ item.quantity }} {{ item.unit }}</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        {% endif %}
+    {% if items %}
+    {# Select color based on loop index #}
+    {% set color = colors[loop.index0 % colors|length] %}
+    <div style="page-break-inside: avoid;">
+        <h2 style="color: {{ color }}; border-bottom: 2px solid {{ color }}; padding-bottom: 5px; margin-top: 20px;">{{
+            section }}</h2>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+            <thead>
+                <tr>
+                    <th style="border: 1px solid #ddd; padding: 8px; background-color: #f7f8fc; text-align: left;">Item
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr style="background-color: {% if loop.index is even %}#fdfdfd{% else %}#ffffff{% endif %};">
+                    <td style="border: 1px solid #ddd; padding: 8px;">{{ item.name }} - {{ item.quantity }} {{ item.unit
+                        }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
     {% endfor %}
 </body>
+
 </html>
